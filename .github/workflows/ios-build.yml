@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - '.build'
+      - '.github/scripts/build-ios-ipa.py'
       - '.github/workflows/ios-build.yml'
       - 'ios/**'
       - 'lib/**'
@@ -15,6 +16,7 @@ on:
     branches: [main]
     paths:
       - '.build'
+      - '.github/scripts/build-ios-ipa.py'
       - '.github/workflows/ios-build.yml'
       - 'ios/**'
       - 'lib/**'
@@ -80,21 +82,30 @@ jobs:
           flutter analyze --no-pub
           flutter test --no-pub
 
-      - name: Compile the release without signing
-        run: flutter build ios --release --no-codesign --no-pub
+      - name: Export a signed IPA for registered devices
+        id: ipa
+        if: github.ref == 'refs/heads/main'
+        env:
+          IOS_DISTRIBUTION_P12_BASE64: ${{ secrets.IOS_DISTRIBUTION_P12_BASE64 }}
+          IOS_DISTRIBUTION_P12_PASSWORD: ${{ secrets.IOS_DISTRIBUTION_P12_PASSWORD }}
+          IOS_RUNNER_PROFILE_BASE64: ${{ secrets.IOS_RUNNER_PROFILE_BASE64 }}
+          IOS_CALL_DIRECTORY_PROFILE_BASE64: ${{ secrets.IOS_CALL_DIRECTORY_PROFILE_BASE64 }}
+        run: python3 .github/scripts/build-ios-ipa.py
 
-      - name: Verify the Call Directory extension and package the build
+      - name: Compile without signing and verify the Call Directory extension
+        if: steps.ipa.outputs.signed != 'true'
         run: |
+          flutter build ios --release --no-codesign --no-pub
           app=build/ios/iphoneos/Runner.app
           test -f "$app/Runner"
           test -f "$app/PlugIns/CallDirectory.appex/CallDirectory"
-          ditto -c -k --keepParent "$app" "$RUNNER_TEMP/caller-id-ios-unsigned.zip"
 
-      - name: Upload the unsigned app
+      - name: Upload the installable IPA
+        if: steps.ipa.outputs.signed == 'true'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
-          name: caller-id-ios-unsigned
-          path: ${{ runner.temp }}/caller-id-ios-unsigned.zip
+          name: caller-id-ios-ad-hoc
+          path: ${{ runner.temp }}/caller-id.ipa
           if-no-files-found: error
           compression-level: 0
           retention-days: 7

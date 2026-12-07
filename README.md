@@ -11,6 +11,21 @@ Wymagany jest Mac z Xcode, Flutter 3.38.9 lub nowszy i iPhone z iOS 13.4 lub now
 3. Na koncie Apple Developer zarejestruj grupę App Groups i przypisz ją do identyfikatorów aplikacji oraz rozszerzenia. W Xcode w **Signing & Capabilities** wybierz ten sam zespół z automatycznym podpisywaniem w celach **Runner** i **CallDirectory**. Oba cele muszą mieć uprawnienia do tej samej grupy.
 4. Podłącz i odblokuj iPhone’a. Jeśli system tego wymaga, zaufaj komputerowi i włącz tryb deweloperski. W Xcode wybierz schemat **Runner** i swojego iPhone’a, po czym kliknij **Run**.
 
+## Instalacja z artefaktu GitHub Actions
+
+Workflow **iOS build** kompiluje projekt, gdy w katalogu głównym repozytorium jest plik `.build`. Na gałęzi `main` może też wyeksportować podpisaną wersję Ad Hoc. Zarejestruj iPhone’a w Apple Developer i utwórz dwa profile Ad Hoc. W obu wybierz tego samego iPhone’a, ten sam certyfikat Apple Distribution i włącz grupę `group.pl.marek.callerid` dla obu identyfikatorów aplikacji.
+
+W repozytorium otwórz **Settings → Secrets and variables → Actions** i dodaj poniższe sekrety. Pliki można zakodować poleceniem `base64 < nazwa-pliku`.
+
+| Sekret | Wartość |
+|---|---|
+| `IOS_DISTRIBUTION_P12_BASE64` | Certyfikat Apple Distribution z kluczem prywatnym, wyeksportowany jako plik `.p12` i zakodowany w Base64 |
+| `IOS_DISTRIBUTION_P12_PASSWORD` | Hasło eksportu pliku `.p12` |
+| `IOS_RUNNER_PROFILE_BASE64` | Profil `pl.marek.callerid` zakodowany w Base64 |
+| `IOS_CALL_DIRECTORY_PROFILE_BASE64` | Profil `pl.marek.callerid.CallDirectory` zakodowany w Base64 |
+
+W **Actions → iOS build → Run workflow** wybierz `main`. Po udanym przebiegu pobierz artefakt **caller-id-ios-ad-hoc**, rozpakuj `caller-id.ipa` i zainstaluj go na zarejestrowanym iPhonie przez Device Hub lub Apple Configurator.
+
 ## Sprawdzenie identyfikacji
 
 1. Dodaj etykietę dla numeru spoza Kontaktów, podając numer międzynarodowy z plusem i kodem kraju, np. `+48 123 456 789`.
