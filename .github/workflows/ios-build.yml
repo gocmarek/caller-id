@@ -4,6 +4,7 @@ on:
   push:
     branches: [main]
     paths:
+      - '.build'
       - '.github/workflows/ios-build.yml'
       - 'ios/**'
       - 'lib/**'
@@ -13,6 +14,7 @@ on:
   pull_request:
     branches: [main]
     paths:
+      - '.build'
       - '.github/workflows/ios-build.yml'
       - 'ios/**'
       - 'lib/**'
@@ -29,8 +31,30 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  check-build-marker:
+    name: Check for .build
+    runs-on: ubuntu-slim
+    outputs:
+      enabled: ${{ steps.marker.outputs.enabled }}
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - name: Find the root build marker
+        id: marker
+        run: |
+          if [ -f .build ]; then
+            echo 'enabled=true' >> "$GITHUB_OUTPUT"
+          else
+            echo 'enabled=false' >> "$GITHUB_OUTPUT"
+          fi
+
   build:
     name: Build iPhone release
+    needs: check-build-marker
+    if: needs.check-build-marker.outputs.enabled == 'true'
     runs-on: macos-26
     timeout-minutes: 30
     env:
