@@ -1,0 +1,76 @@
+name: iOS build
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/ios-build.yml'
+      - 'ios/**'
+      - 'lib/**'
+      - 'test/**'
+      - 'analysis_options.yaml'
+      - 'pubspec.*'
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/ios-build.yml'
+      - 'ios/**'
+      - 'lib/**'
+      - 'test/**'
+      - 'analysis_options.yaml'
+      - 'pubspec.*'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ios-build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Build iPhone release
+    runs-on: macos-26
+    timeout-minutes: 30
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_26.3.app/Contents/Developer
+      FLUTTER_VERSION: '3.38.9'
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - name: Set up Flutter
+        run: |
+          xcodebuild -version
+          git clone --depth 1 --branch "$FLUTTER_VERSION" https://github.com/flutter/flutter.git "$RUNNER_TEMP/flutter"
+          echo "$RUNNER_TEMP/flutter/bin" >> "$GITHUB_PATH"
+
+      - name: Analyze and test
+        run: |
+          flutter --version
+          flutter pub get
+          flutter analyze --no-pub
+          flutter test --no-pub
+
+      - name: Compile the release without signing
+        run: flutter build ios --release --no-codesign --no-pub
+
+      - name: Verify the Call Directory extension and package the build
+        run: |
+          app=build/ios/iphoneos/Runner.app
+          test -f "$app/Runner"
+          test -f "$app/PlugIns/CallDirectory.appex/CallDirectory"
+          ditto -c -k --keepParent "$app" "$RUNNER_TEMP/caller-id-ios-unsigned.zip"
+
+      - name: Upload the unsigned app
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: caller-id-ios-unsigned
+          path: ${{ runner.temp }}/caller-id-ios-unsigned.zip
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 7
