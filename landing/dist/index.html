@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="See how a saved caller label can appear on an incoming iPhone call.">
+  <meta name="theme-color" content="#14142b">
+  <title>Caller ID — Incoming call preview</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="demo.js" defer></script>
+</head>
+<body>
+  <header class="masthead wrap">
+    <a class="brand" href="#" aria-label="Caller ID home"><span class="brand-mark" aria-hidden="true">⌕</span> Caller ID</a>
+    <a class="header-link" href="#how">How it works</a>
+  </header>
+  <main>
+    <section class="hero wrap" aria-labelledby="headline">
+      <div class="intro">
+        <h1 id="headline">A name for<br>the numbers<br>you <em>know.</em></h1>
+        <p class="lead">Save a label for a number and see how it could appear when that person calls your iPhone.</p>
+        <form id="preview-form" class="demo" aria-label="Customize the call preview">
+          <div class="fields">
+            <label for="label">Caller label<input id="label" name="label" value="Studio North" maxlength="40" required></label>
+            <label for="number">Phone number<input id="number" name="number" type="tel" value="+1 202 555 0142" maxlength="27" required></label>
+          </div>
+          <button type="submit">Preview incoming call</button>
+          <p class="note" id="feedback" aria-live="polite">Interactive demo. Your edits stay in this tab.</p>
+        </form>
+      </div>
+      <figure class="preview" id="preview" aria-label="Simulated incoming call">
+        <div class="preview-caption"><span></span> Live preview</div>
+        <div class="phone">
+          <div class="speaker" aria-hidden="true"></div>
+          <div class="screen">
+            <div class="screen-top">INCOMING CALL</div>
+            <div class="avatar" id="initials" aria-hidden="true">SN</div>
+            <div class="caller" id="caller">Studio North</div>
+            <div class="number" id="caller-number">+1 202 555 0142</div>
+            <div class="call-options">
+              <div><button class="call-button decline" type="button" aria-label="Decline simulated call"><span aria-hidden="true">×</span></button><span>Decline</span></div>
+              <div><button class="call-button answer" type="button" aria-label="Answer simulated call"><span aria-hidden="true">✓</span></button><span>Answer</span></div>
+            </div>
+            <div class="screen-status" hidden aria-live="polite"></div>
+          </div>
+          <div class="home-bar" aria-hidden="true"></div>
+        </div>
+        <figcaption class="preview-footer">Illustration of the caller ID experience</figcaption>
+      </figure>
+    </section>
+    <section id="how" class="details wrap" aria-labelledby="how-title">
+      <h2 id="how-title">From number to name.</h2>
+      <div class="steps">
+        <article><h3>Save a label</h3><p>Enter a phone number and a name you’ll recognize.</p></article>
+        <article><h3>Enable Caller ID</h3><p>On iPhone, turn on the app’s Call Directory extension in Settings.</p></article>
+        <article><h3>See the match</h3><p>iOS checks the saved list when a call arrives. Contacts take priority, and the matching happens on your phone.</p></article>
+      </div>
+    </section>
+  </main>
+  <footer class="footer wrap"><span>Caller ID</span><span>iPhone caller identification demo</span></footer>
+</body>
+</html>
