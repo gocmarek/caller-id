@@ -59,6 +59,8 @@ jobs:
     if: needs.check-build-marker.outputs.enabled == 'true'
     runs-on: macos-26
     timeout-minutes: 30
+    outputs:
+      signed: ${{ steps.ipa.outputs.signed }}
     env:
       DEVELOPER_DIR: /Applications/Xcode_26.3.app/Contents/Developer
       FLUTTER_VERSION: '3.38.9'
@@ -109,3 +111,37 @@ jobs:
           if-no-files-found: error
           compression-level: 0
           retention-days: 7
+
+  release:
+    name: Publish the signed IPA
+    needs: build
+    if: github.ref == 'refs/heads/main' && needs.build.outputs.signed == 'true'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - name: Download the signed IPA
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: caller-id-ios-ad-hoc
+
+      - name: Publish the Ad Hoc prerelease
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          tag="ios-ad-hoc-$GITHUB_RUN_NUMBER"
+          if release=$(gh release view "$tag" --json isDraft,assets); then
+            if ! jq -e 'any(.assets[]; .name == "caller-id.ipa")' <<< "$release" >/dev/null; then
+              gh release upload "$tag" caller-id.ipa
+            fi
+            if jq -e '.isDraft' <<< "$release" >/dev/null; then
+              gh release edit "$tag" --draft=false
+            fi
+          else
+            gh release create "$tag" caller-id.ipa \
+              --target "$GITHUB_SHA" \
+              --title "Caller ID iOS Ad Hoc #$GITHUB_RUN_NUMBER" \
+              --notes 'Install caller-id.ipa on an iPhone registered in the Ad Hoc provisioning profiles.' \
+              --prerelease
+          fi

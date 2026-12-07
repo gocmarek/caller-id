@@ -24,7 +24,7 @@ W repozytorium otwórz **Settings → Secrets and variables → Actions** i doda
 | `IOS_RUNNER_PROFILE_BASE64` | Profil `pl.marek.callerid` zakodowany w Base64 |
 | `IOS_CALL_DIRECTORY_PROFILE_BASE64` | Profil `pl.marek.callerid.CallDirectory` zakodowany w Base64 |
 
-W **Actions → iOS build → Run workflow** wybierz `main`. Po udanym przebiegu pobierz artefakt **caller-id-ios-ad-hoc**, rozpakuj `caller-id.ipa` i zainstaluj go na zarejestrowanym iPhonie przez Device Hub lub Apple Configurator.
+W **Actions → iOS build → Run workflow** wybierz `main`. Po udanym przebiegu otwórz **Releases**, wybierz wydanie testowe `ios-ad-hoc-<numer>` i pobierz `caller-id.ipa` z sekcji **Assets**. Zainstaluj plik na zarejestrowanym iPhonie przez Device Hub lub Apple Configurator.
 
 ## Sprawdzenie identyfikacji
 
